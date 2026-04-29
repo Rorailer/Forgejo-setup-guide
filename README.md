@@ -1,37 +1,35 @@
-# Self Hosted Forgejo: Simple Guide
+# Self-Hosted Forgejo Setup Guide — Docker, Ubuntu/Debian, SQLite
 
-## Intro
+A practical, no-fluff guide by [rorailer](https://github.com/rorailer) for self-hosting Forgejo (a lightweight, Gitea-fork alternative to GitHub) using Docker on Ubuntu, Debian, or any Linux server. By the end you'll have your own GitHub-like git server running on your own hardware, with admin-controlled signups so no one can create an account and see everything.
 
-This is the "I just did this and here's how" version. By the end you'll have your own Github like git server running on whatever you have. It will have admin controlled signups so no one can just create an account and see everything.
-
-## For You
+## Who this is for
 
 - Homelabbers who want to keep their code on their own hardware.
-- Small teams tired of managing private repos and collaborator lists on github.
-- Anyone who wants to self host more of their tooling.
+- Small teams tired of managing private repos and collaborator lists on GitHub.
+- Anyone who wants to self-host more of their tooling.
 
-## Why I Did This
+## Why I did this
 
-I set this up for the company I work at, after recommending we move off Github for our internal projects. Simple reasoning behind it: on Github, every internal project repo had to be made private, and every time a new person joins or needs access we have to add them as collaborator for them to just see the repo. If someone forgets to give them access to the repo, they don't even know the repo exists and that sucks.
+I set this up for the company I work at, after recommending we move off GitHub for our internal projects. Simple reasoning: on GitHub, every internal project repo had to be made private, and every time a new person joins or needs access we have to add them as collaborator for them to even see the repo. If someone forgets to give them access, they don't even know the repo exists — and that sucks.
 
-With Forgejo, we just make the repos public on our own self hosted instance. Everyone on the team can see all our projects by default, .env files and all. No more "Did I make the repo private? Did I add that person?". Everything stays inside our network and no more worrying about who can see what on a third-party platform.
+With Forgejo, we just make the repos public on our own self-hosted instance. Everyone on the team can see all our projects by default, `.env` files and all. No more "Did I make the repo private? Did I add that person?". Everything stays inside our network, and no more worrying about who can see what on a third-party platform.
 
-## Why Forgejo
+## Why Forgejo (vs. Gitea, GitLab, cgit)
 
-I'll be completely honest, I picked Forgejo mostly because it was light on resources and looked feature-complete. It's a fork of Gitea, runs in a docker container and gives 90% of what github does when it comes to managing repos without something too feature packed like gitlab. The resource drain of gitlab matters when running on a homelab or a small vps.
+I'll be completely honest: I picked Forgejo mostly because it was light on resources and looked feature-complete. It's a fork of Gitea, runs in a single Docker container, and gives 90% of what GitHub does for managing repos — without something as heavyweight as GitLab. The resource drain of GitLab matters when running on a homelab or a small VPS.
 
-Other options exist, look for what suites your needs best: Gitea, Gitlab, cgit, etc. Forgejo gives me what I need.
+Other options exist, look for what suits your needs best: Gitea, GitLab, cgit, etc. Forgejo gives me what I need.
 
-## What You Need
+## What you need
 
-- A server to run this on. (I did this on a VPS running Ubuntu 24.04, but any linux box works)
+- A server to run this on. (I did this on a VPS running Ubuntu 24.04, but any Linux box works.)
 - Docker installed. On Ubuntu/Debian run this one liner:
 
   ```bash
   curl -fsSL https://get.docker.com | sudo sh
   ```
 
-- A domain to point it to (subdomains work too, I used a subdomain).
+- A domain to point it to (subdomains work too — I used a subdomain).
 - About 25 minutes of time (time may vary).
 
 No prior Docker or Forgejo experience needed. If you can copy a file and edit a few lines, you're good.
@@ -40,7 +38,7 @@ No prior Docker or Forgejo experience needed. If you can copy a file and edit a 
 
 ## Architecture
 
-The setup is intentionally minimal. One container, one folder, sqlite for database. That's it.
+The setup is intentionally minimal. One container, one folder, SQLite for the database. That's it.
 
 ### How it's exposed
 
@@ -48,9 +46,9 @@ The setup is intentionally minimal. One container, one folder, sqlite for databa
 |---|---|---|---|
 | Forgejo HTTP | 3000 | 3000 | Web Interface |
 
-Just the web port. We will run git commands over https, which means no SSH key, extra ports, etc. Simply put, you will use your account's login password to run git commands.
+Just the web port. We will run git commands over HTTPS, which means no SSH keys, extra ports, etc. Simply put, you will use your account's login password to run git commands.
 
-I'm using SQLite inside the Forgejo container, which keeps the whole stack to a single container. No separate container for db, no db credentials to worry about. For a small team or a homelabber this is more than enough.
+I'm using SQLite inside the Forgejo container, which keeps the whole stack to a single container. No separate container for the DB, no DB credentials to worry about. For a small team or a homelabber this is more than enough.
 
 ### Folder layout
 
@@ -60,7 +58,7 @@ I'm using SQLite inside the Forgejo container, which keeps the whole stack to a 
 └── data/        # repos, db, config, etc.
 ```
 
-One folder. If I ever need to move, I just pick this up and take it. Easy backups too.
+One folder. If I ever need to move it, I just pick this up and take it. Easy backups too.
 
 The reverse proxy + HTTPS setup is its own thing — covered in a separate guide linked at the end. For now, Forgejo just runs on `http://your-ip:3123`.
 
@@ -68,7 +66,7 @@ The reverse proxy + HTTPS setup is its own thing — covered in a separate guide
 
 ## Setup
 
-On your server, create a folder named `Forgejo` or whatever you prefer. In this folder create a file named `docker-compose.yaml` and paste the following in it:
+On your server, create a folder named `Forgejo` (or whatever you prefer). In this folder create a file named `docker-compose.yaml` and paste the following in it:
 
 ```yaml
 networks:
@@ -94,13 +92,13 @@ services:
 
 That's it. One service, one volume, one port mapping.
 
-### Note
+### Notes
 
 - `./data:/data`: all of Forgejo's state (repos, database, config, etc.) lives in the `data/` folder next to your compose file. Backing up Forgejo is as simple as copying this folder.
-- `3123:3000`: Forgejo's external port is 3123, change it if you want. 3000 is the internal port, don't change that.
-- No db service: Forgejo will use SQLite by default and store the DB file inside the data volume.
+- `3123:3000`: Forgejo's external port is `3123`, change it if you want. `3000` is the internal port — don't change that.
+- No DB service: Forgejo will use SQLite by default and store the DB file inside the data volume.
 
-### Starting your Forgejo
+### Starting Forgejo
 
 From inside the `Forgejo` folder, run:
 
@@ -108,7 +106,7 @@ From inside the `Forgejo` folder, run:
 docker compose up -d
 ```
 
-> **Note:** If this fails and says something about not getting access to socket, run with `sudo`.
+> **Note:** If this fails and says something about not getting access to the socket, run with `sudo`.
 
 To verify the service is running, run:
 
@@ -116,25 +114,25 @@ To verify the service is running, run:
 docker ps
 ```
 
-You should see the forgejo container listed as `Up`.
+You should see the Forgejo container listed as `Up`.
 
 ---
 
-## First Boot / Initial Setup
+## First boot / initial setup
 
-Open `http://your-server-ip:3123` in a browser. You'll see the initial Forgejo configuration screen. It has a lot on it but don't worry, you won't be changing much if anything.
+Open `http://your-server-ip:3123` in a browser. You'll see the initial Forgejo configuration screen. It has a lot on it, but don't worry — you won't be changing much, if anything.
 
 ### What you need to do
 
-Scroll to the very bottom, you'll see an **Administrator Account Settings** dropdown, expand it and create your admin account.
+Scroll to the very bottom, you'll see an **Administrator Account Settings** dropdown — expand it and create your admin account.
 
-You can also change the **Instance Title** and **Slogan** if you want, these settings are towards the top. This is what will be displayed on the site instead of "Forgejo".
+You can also change the **Instance Title** and **Slogan** if you want; these settings are towards the top. This is what will be displayed on the site instead of "Forgejo".
 
 After this just hit **Install Forgejo** at the very bottom. Now you're in.
 
-### Creating a User
+### Creating a user
 
-Currently you are in the admin account, you need to create user accounts for everyone else.
+Currently you are in the admin account; you need to create user accounts for everyone else.
 
 To create a user account:
 
@@ -147,7 +145,7 @@ Done.
 
 ---
 
-## Locking Down Visibility
+## Locking down visibility
 
 By default anyone can see your public repos without logging in. We don't want that. It's an easy step to fix.
 
@@ -171,17 +169,17 @@ REQUIRE_SIGNIN_VIEW = true
 
 Save with `Ctrl+O`, press `Enter` to confirm, then exit with `Ctrl+X`.
 
-Now just restart Forgejo by going to the `Forgejo` folder and running:
+Now restart Forgejo by going to the `Forgejo` folder and running:
 
 ```bash
 docker compose restart
 ```
 
-Now anyone who visits your Forgejo will need to login to see any repos. No more public browsing.
+Anyone who visits your Forgejo will now need to log in to see any repos. No more public browsing.
 
 ---
 
-## Using With Git
+## Using with Git
 
 You probably know how to set the remote origin for your repo.
 
@@ -194,7 +192,7 @@ There are two parts to this:
 
 ### Set your global git identity
 
-This isn't authentication, it is just the name and email that shows up on your commits. Run these once on your machine:
+This isn't authentication — it's just the name and email that shows up on your commits. Run these once on your machine:
 
 ```bash
 git config --global user.name "Your username"
@@ -211,7 +209,7 @@ git config --global credential.helper store
 
 The first time you push or pull, git will ask for your Forgejo username and password once. After that, it saves them in `~/.git-credentials` (plain text, file permissions only) and never asks again.
 
-If you want something more secure that uses your desktop keyring instead of a plain text file:
+If you want something more secure that doesn't write credentials to disk:
 
 ```bash
 git config --global credential.helper "cache --timeout=86400"
@@ -227,7 +225,7 @@ macOS has a built-in keychain that git can plug into:
 git config --global credential.helper osxkeychain
 ```
 
-First push/pull will prompt you, after that your credentials are stored encrypted in the macOS Keychain.
+The first push/pull will prompt you; after that your credentials are stored encrypted in the macOS Keychain.
 
 ### Windows
 
@@ -237,9 +235,9 @@ If you installed Git for Windows (the standard installer from git-scm.com), it s
 git config --global credential.helper manager
 ```
 
-First push/pull will pop up a small window asking for your Forgejo credentials, and Windows Credential Manager handles them from there. No more prompts.
+The first push/pull will pop up a small window asking for your Forgejo credentials, and Windows Credential Manager handles them from there. No more prompts.
 
-### A Note on Personal Access Tokens (Optional but Recommended)
+### A note on personal access tokens (optional but recommended)
 
 If you'd rather not store your actual password anywhere, generate a personal access token in Forgejo and use it like a password instead.
 
@@ -251,7 +249,7 @@ When git prompts for a password, paste the token instead. The credential helper 
 
 ## Done
 
-Now you have your own github, self hosted, on your own hardware. No worry.
+Now you have your own GitHub, self-hosted, on your own hardware. No worry.
 
 A few things worth doing once you're comfortable:
 
@@ -264,7 +262,24 @@ A few things worth doing once you're comfortable:
   docker compose up -d
   ```
 
-### What This Guide Left Out
+### What this guide left out
 
-1. **HTTPS / Reverse Proxy:** If you want `https://git.yourdomain.com` instead of `http://your-ip:3123`, you need to setup a reverse proxy. I will do a guide soon.
+1. **HTTPS / Reverse Proxy:** If you want `https://git.yourdomain.com` instead of `http://your-ip:3123`, you need to set up a reverse proxy. I'll do a guide soon.
 2. **Forgejo's own docs.** When you outgrow this guide, read the official docs to understand Forgejo more in depth: <https://forgejo.org/docs/>
+
+---
+
+## Related projects
+
+If you're going further down the self-hosting path, you might find these useful:
+
+- [Forgejo-setup-script](https://github.com/rorailer/Forgejo-setup-script) — Bash script that sets up Forgejo with Docker on Ubuntu/Debian. Lazy-mode companion to this guide.
+- [Server-Setup-Script](https://github.com/rorailer/Server-Setup-Script) — One-script self-hosting setup. Fresh VPS to Docker + Portainer + NPM + Cloudflared + firewall rules in minutes.
+
+## About
+
+Maintained by **rorailer** — Fullstack & DevOps engineer.
+
+- 🌐 Portfolio: [rorailer.site](https://rorailer.site)
+- 🐙 GitHub: [github.com/rorailer](https://github.com/rorailer)
+- 💼 LinkedIn: [linkedin.com/in/rorailer](https://linkedin.com/in/rorailer)
