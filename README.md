@@ -280,6 +280,6 @@ If you're going further down the self-hosting path, you might find these useful:
 
 Maintained by **rorailer** — Fullstack & DevOps engineer.
 
-- 🌐 Portfolio: [rorailer.site](https://rorailer.site)
+- 🌐 Portfolio: [rorailer.site](https://rorailer.com)
 - 🐙 GitHub: [github.com/rorailer](https://github.com/rorailer)
 - 💼 LinkedIn: [linkedin.com/in/rorailer](https://linkedin.com/in/rorailer)
